@@ -1,0 +1,17 @@
+{
+  "name": "DWS 值守仪表盘",
+  "short_name": "DWS 值守",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10141d",
+  "theme_color": "#15386f",
+  "icons": [
+    {
+      "src": "/app-icon.png?v=5",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

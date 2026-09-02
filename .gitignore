@@ -1,0 +1,16 @@
+.build/
+artifacts/
+bin/
+obj/
+*.nupkg
+*.zip
+*.dll
+*.pdb
+config.json
+security-manifest.json
+security.log
+logs/
+auth*/
+*token*
+*credential*
+DWSWatchdog.exe
