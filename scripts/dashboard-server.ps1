@@ -61,7 +61,12 @@ try {
                         continue
                     }
                     $task = Get-ScheduledTask -TaskName $startTaskName -ErrorAction Stop
-                    if ($task.State -ne 'Running') {
+                    if ($task.State -eq 'Disabled') {
+                        Enable-ScheduledTask -TaskName $startTaskName -ErrorAction Stop | Out-Null
+                        $task = Get-ScheduledTask -TaskName $startTaskName -ErrorAction Stop
+                    }
+                    $nativeLaunch = $context.Request.Headers['X-Watchdog-Launch'] -eq 'native'
+                    if (-not $nativeLaunch -and $task.State -ne 'Running') {
                         Start-ScheduledTask -TaskName $startTaskName -ErrorAction Stop
                     }
                     Write-Response $context 202 'application/json; charset=utf-8' ([Text.Encoding]::UTF8.GetBytes('{"ok":true,"state":"starting"}'))

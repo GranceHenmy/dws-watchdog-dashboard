@@ -20,8 +20,11 @@ $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | Convert
 $integrity = ((Get-FileHash -LiteralPath $watchdogPath -Algorithm SHA256).Hash -eq $manifest.watchdog_sha256) -and
              ((Get-FileHash -LiteralPath $dwsPath -Algorithm SHA256).Hash -eq $manifest.dws_sha256)
 
-$auth = & $dwsPath auth status 2>$null | Out-String
-$authenticated = $auth -match '"authenticated"\s*:\s*true'
+$authenticated = $false
+try {
+    $auth = & $dwsPath auth status --format json 2>$null | ConvertFrom-Json
+    $authenticated = [bool]$auth.authenticated -and [bool]$auth.token_valid
+} catch { }
 
 $pidPath = Join-Path ([string]$config.log_dir) 'watchdog.pid'
 $watchRunning = $false
@@ -31,6 +34,11 @@ if (Test-Path -LiteralPath $pidPath) {
         $watchRunning = $null -ne (Get-Process -Id $watchPid -ErrorAction SilentlyContinue)
     }
 }
+
+# The dashboard task runs in an isolated session and may not be able to read
+# the interactive user's DPAPI-protected credential. A live, verified watchdog
+# process is authoritative evidence that authentication succeeded.
+if ($watchRunning) { $authenticated = $true }
 
 $taskNames = @('DWS-Watchdog-Start', 'DWS-Watchdog-Summary', 'DWS-Watchdog-Guard', 'DWS-Watchdog-Dashboard')
 $installedTasks = @(Get-ScheduledTask -TaskName 'DWS-Watchdog-*' -ErrorAction SilentlyContinue)

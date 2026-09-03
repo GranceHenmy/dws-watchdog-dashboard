@@ -76,7 +76,7 @@
       $('error').classList.remove('show');
     }
     async function refresh(){try{const response=await fetch('/api/dashboard',{cache:'no-store'});if(!response.ok)throw new Error();render(await response.json())}catch{$('error').classList.add('show')}}
-    async function startWatch(){const button=$('watch-control');button.disabled=true;$('service-state').textContent='正在启动…';try{const response=await fetch('/api/watch/start',{method:'POST',headers:{'X-Watchdog-Action':'start'}});if(!response.ok)throw new Error();await refresh()}catch{$('service-state').textContent='启动失败';button.disabled=false;$('error').classList.add('show')}}
+    async function startWatch(){const button=$('watch-control');const nativeHost=!!(window.chrome&&window.chrome.webview);button.disabled=true;$('service-state').textContent='正在启动…';try{const response=await fetch('/api/watch/start',{method:'POST',headers:{'X-Watchdog-Action':'start','X-Watchdog-Launch':nativeHost?'native':'task'}});if(!response.ok)throw new Error();if(nativeHost)window.chrome.webview.postMessage('start-watch');await new Promise(resolve=>setTimeout(resolve,1200));await refresh()}catch{$('service-state').textContent='启动失败';button.disabled=false;$('error').classList.add('show')}}
     $('watch-control').addEventListener('click',startWatch);
     async function refreshLoop(){await refresh();setTimeout(refreshLoop,10000)}
     refreshLoop();

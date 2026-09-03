@@ -14,7 +14,7 @@ function New-WatchdogAction([string]$Command) {
 
 $startTrigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At '08:00'
 Register-ScheduledTask -TaskName 'DWS-Watchdog-Start' -Action (New-WatchdogAction 'watch') -Trigger $startTrigger -Settings $settings -Force -ErrorAction Stop | Out-Null
-Disable-ScheduledTask -TaskName 'DWS-Watchdog-Start' -ErrorAction Stop | Out-Null
+Enable-ScheduledTask -TaskName 'DWS-Watchdog-Start' -ErrorAction Stop | Out-Null
 
 $summaryTrigger = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At '20:00'
 Register-ScheduledTask -TaskName 'DWS-Watchdog-Summary' -Action (New-WatchdogAction 'summary') -Trigger $summaryTrigger -Settings $summarySettings -Force -ErrorAction Stop | Out-Null
@@ -28,4 +28,4 @@ Register-ScheduledTask -TaskName 'DWS-Watchdog-Guard' -InputObject $guardTask -F
 $dashboardTrigger = New-ScheduledTaskTrigger -Daily -At '00:05'
 Register-ScheduledTask -TaskName 'DWS-Watchdog-Dashboard' -Action (New-WatchdogAction 'dashboard') -Trigger $dashboardTrigger -Settings $settings -Force -ErrorAction Stop | Out-Null
 
-Write-Output 'Hardened DWSWatchdog tasks registered. Watch startup remains assigned to the interactive user Startup folder.'
+Write-Output 'Hardened DWSWatchdog tasks registered. Start task is enabled and can also be activated from the dashboard.'

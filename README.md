@@ -16,13 +16,13 @@
 
 ## 下载与安装
 
-当前版本：v2.1.0
+当前版本：v2.1.1
 
-- [安装程序（推荐）](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.0/DWS-Watchdog-Consumer-Setup-2.1.exe)
-- [安装程序 SHA-256](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.0/DWS-Watchdog-Consumer-Setup-2.1.sha256.txt)
-- [完整压缩包](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.0/DWS-Watchdog-Dashboard-2.1.zip)
-- [压缩包 SHA-256](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.0/DWS-Watchdog-Dashboard-2.1.sha256.txt)
-- [发布说明](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/tag/v2.1.0)
+- [安装程序（推荐）](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.1/DWS-Watchdog-Consumer-Setup-2.1.1.exe)
+- [安装程序 SHA-256](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.1/DWS-Watchdog-Consumer-Setup-2.1.1.sha256.txt)
+- [完整压缩包](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.1/DWS-Watchdog-Dashboard-2.1.1.zip)
+- [压缩包 SHA-256](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/download/v2.1.1/DWS-Watchdog-Dashboard-2.1.1.sha256.txt)
+- [发布说明](https://github.com/GranceHenmy/dws-watchdog-dashboard/releases/tag/v2.1.1)
 
 安装步骤见 [docs/安装与使用.md](docs/安装与使用.md)。
 

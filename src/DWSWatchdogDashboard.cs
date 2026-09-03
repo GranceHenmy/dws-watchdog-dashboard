@@ -14,7 +14,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyDescription("DWS 值守仪表盘原生窗口")]
 [assembly: System.Reflection.AssemblyCompany("DWS Watchdog")]
 [assembly: System.Reflection.AssemblyProduct("DWS 值守仪表盘")]
-[assembly: System.Reflection.AssemblyVersion("2.0.1.0")]
+[assembly: System.Reflection.AssemblyVersion("2.1.1.0")]
 
 internal static class Program
 {
@@ -108,6 +108,17 @@ internal sealed class DashboardWindow : Form
             browser.CoreWebView2.Settings.AreDevToolsEnabled = false;
             browser.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             browser.CoreWebView2.Settings.IsStatusBarEnabled = false;
+            browser.CoreWebView2.WebMessageReceived += delegate(object sender, CoreWebView2WebMessageReceivedEventArgs e)
+            {
+                try
+                {
+                    if (e.TryGetWebMessageAsString() == "start-watch") StartWatchInteractive();
+                }
+                catch (Exception ex)
+                {
+                    BeginInvoke(new Action(() => ShowFailure("值守启动失败：" + ex.Message)));
+                }
+            };
             browser.CoreWebView2.NewWindowRequested += delegate(object sender, CoreWebView2NewWindowRequestedEventArgs e) { e.Handled = true; };
             browser.CoreWebView2.NavigationStarting += delegate(object sender, CoreWebView2NavigationStartingEventArgs e)
             {
@@ -162,5 +173,25 @@ internal sealed class DashboardWindow : Form
                 return response.StatusCode == HttpStatusCode.OK;
         }
         catch { return false; }
+    }
+
+    private static void StartWatchInteractive()
+    {
+        var appDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+        var runner = Path.Combine(appDir, "safe-run.ps1");
+        if (!File.Exists(runner)) throw new FileNotFoundException("找不到值守启动脚本。", runner);
+
+        var powershell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+            "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+        var startInfo = new ProcessStartInfo
+        {
+            FileName = powershell,
+            Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File \"" + runner + "\" watch",
+            WorkingDirectory = appDir,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            WindowStyle = ProcessWindowStyle.Hidden
+        };
+        Process.Start(startInfo);
     }
 }
