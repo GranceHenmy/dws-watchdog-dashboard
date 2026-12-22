@@ -1,9 +1,10 @@
-param(
+﻿param(
     [string]$InstallDir = $PSScriptRoot,
     [ValidateRange(1, 30)]
     [int]$Days = 7
 )
 
+[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
 $ErrorActionPreference = 'Stop'
 $InstallDir = [IO.Path]::GetFullPath($InstallDir)
 $configPath = Join-Path $InstallDir 'config.json'
@@ -20,6 +21,7 @@ $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | Convert
 $integrity = ((Get-FileHash -LiteralPath $watchdogPath -Algorithm SHA256).Hash -eq $manifest.watchdog_sha256) -and
              ((Get-FileHash -LiteralPath $dwsPath -Algorithm SHA256).Hash -eq $manifest.dws_sha256)
 
+if (-not $integrity) { throw 'Integrity check failed' }
 $authenticated = $false
 try {
     $auth = & $dwsPath auth status --format json 2>$null | ConvertFrom-Json
@@ -35,10 +37,15 @@ if (Test-Path -LiteralPath $pidPath) {
     }
 }
 
-# The dashboard task runs in an isolated session and may not be able to read
-# the interactive user's DPAPI-protected credential. A live, verified watchdog
-# process is authoritative evidence that authentication succeeded.
-if ($watchRunning) { $authenticated = $true }
+$busConnected = $false
+$consumers = 0
+if ($authenticated) {
+    try {
+        $events = & $dwsPath event status --format json 2>$null | ConvertFrom-Json
+        $busConnected = $events.bus.live.source_state.state -eq 'connected'
+        if ($events.bus.live.consumers) { $consumers = @($events.bus.live.consumers).Count }
+    } catch { }
+}
 
 $taskNames = @('DWS-Watchdog-Start', 'DWS-Watchdog-Summary', 'DWS-Watchdog-Guard', 'DWS-Watchdog-Dashboard')
 $installedTasks = @(Get-ScheduledTask -TaskName 'DWS-Watchdog-*' -ErrorAction SilentlyContinue)
@@ -99,6 +106,8 @@ $healthyTaskCount = @($tasks | Where-Object { $_.state -in @('Ready', 'Running',
         integrity = $integrity
         authenticated = $authenticated
         watch_running = $watchRunning
+        bus_connected = $busConnected
+        consumers = $consumers
         work_hours = "$( $config.work_start )-$( $config.work_end )"
     }
     tasks = $tasks
@@ -119,3 +128,4 @@ $healthyTaskCount = @($tasks | Where-Object { $_.state -in @('Ready', 'Running',
     }
     trend = $trend
 } | ConvertTo-Json -Depth 6 -Compress
+

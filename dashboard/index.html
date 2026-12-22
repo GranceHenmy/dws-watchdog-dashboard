@@ -1,85 +1,57 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#15386f">
-  <link rel="icon" href="/favicon.ico?v=5" sizes="any">
-  <link rel="apple-touch-icon" href="/app-icon.png?v=5">
-  <link rel="manifest" href="/app.webmanifest?v=5">
-  <title>DWS 值守仪表盘</title>
-  <style>
-    :root{color-scheme:light dark;--bg:#f3f6fa;--panel:#fff;--panel-alt:#f8fafc;--text:#152033;--muted:#526178;--line:#d7deea;--line-strong:#c4cedd;--blue:#2468e5;--cyan:#178eac;--green:#14805a;--red:#c63f47;--amber:#a9680b;--focus:#8bb1ff}
-    @media(prefers-color-scheme:dark){:root{--bg:#0f141d;--panel:#171e29;--panel-alt:#1c2532;--text:#eef3fb;--muted:#aeb9ca;--line:#313b4c;--line-strong:#465268;--blue:#72a0ff;--cyan:#55bfd8;--green:#50c996;--red:#f0767d;--amber:#edb65a;--focus:#8bb1ff}}
-    *{box-sizing:border-box}
-    html{background:var(--bg)}
-    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI",sans-serif;text-rendering:optimizeLegibility}
-    .shell{max-width:1180px;margin:auto;padding:28px 24px 36px}
-    .header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:20px}
-    .brand{display:flex;align-items:center;gap:12px;min-width:0}.app-mark{width:42px;height:42px;object-fit:contain;flex:0 0 auto}.title{margin:0;font-size:24px;line-height:1.2;font-weight:680;letter-spacing:-.02em;text-wrap:balance}.sub{color:var(--muted);margin-top:4px;font-size:13px;font-variant-numeric:tabular-nums}
-    .live{display:flex;align-items:center;gap:9px;padding:9px 13px;border:1px solid var(--line-strong);border-radius:999px;background:var(--panel);color:var(--text);font:inherit;cursor:pointer;transition:border-color .18s ease,background-color .18s ease}.live:hover:not(:disabled){border-color:var(--blue);background:var(--panel-alt)}.live:focus-visible{outline:3px solid var(--focus);outline-offset:2px}.live:disabled{cursor:default;opacity:1}.dot{width:9px;height:9px;border-radius:50%;background:var(--red);flex:0 0 auto}.dot.on{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 15%,transparent)}
-    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.card{min-width:0;padding:18px 20px;border-right:1px solid var(--line)}.card:last-child{border-right:0}.label{color:var(--muted);font-size:13px;font-weight:600}.value{font-size:30px;line-height:1.2;font-weight:690;font-variant-numeric:tabular-nums;margin:8px 0 3px;letter-spacing:-.02em}.hint{font-size:12px;color:var(--muted)}
-    .layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(310px,.9fr);gap:14px;margin-top:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}.panel h2{font-size:15px;line-height:1.3;font-weight:680;margin:0 0 17px}.section-title{padding-top:20px;margin-top:22px!important;border-top:1px solid var(--line)}
-    .mix{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--line)}.mix>span{min-width:0;transition:width .2s ease-out}.private{background:var(--blue)}.group{background:var(--cyan)}.mention{background:var(--amber)}.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;color:var(--muted);font-size:13px}.legend span{display:flex;align-items:center;gap:6px}.legend b{color:var(--text);font-variant-numeric:tabular-nums}.swatch{width:8px;height:8px;border-radius:2px}
-    .trend{height:240px;display:flex;align-items:end;gap:12px;padding-top:18px;border-bottom:1px solid var(--line)}.day{height:100%;flex:1;display:grid;grid-template-rows:1fr auto auto;align-items:end;text-align:center;min-width:0}.barbox{height:170px;display:flex;align-items:end;justify-content:center}.bar{width:min(38px,68%);min-height:2px;background:var(--blue);border-radius:5px 5px 1px 1px;transition:height .2s ease-out}.num{font-size:12px;font-weight:680;font-variant-numeric:tabular-nums}.date{font-size:11px;color:var(--muted);padding:6px 0}.task{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.task strong{font-size:13px;font-weight:620}.task-state{font-size:12px;font-weight:600}.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
-    .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:14px;padding:0 2px}.error{display:none;color:var(--red);font-weight:600}.error.show{display:block}
-    @media(max-width:820px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card:nth-child(2){border-right:0}.card:nth-child(-n+2){border-bottom:1px solid var(--line)}.layout{grid-template-columns:1fr}.shell{padding:22px 16px 30px}}
-    @media(max-width:480px){.header{align-items:flex-start}.app-mark{width:36px;height:36px}.title{font-size:21px}.grid{grid-template-columns:1fr}.card,.card:nth-child(2){border-right:0;border-bottom:1px solid var(--line)}.card:last-child{border-bottom:0}.panel{padding:16px}.trend{gap:5px}.live{padding:8px 10px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
-  </style>
-</head>
-<body>
-  <main class="shell">
-    <header class="header">
-      <div class="brand"><img class="app-mark" src="/app-icon.png?v=5" alt=""><div><h1 class="title">DWS 值守仪表盘</h1><div class="sub" id="generated">正在读取本机脱敏数据…</div></div></div>
-      <button class="live" id="watch-control" type="button" disabled aria-live="polite"><span class="dot" id="dot"></span><strong id="service-state">检查中</strong></button>
-    </header>
-    <section class="grid" aria-label="关键指标">
-      <article class="card"><div class="label">今日监控次数</div><div class="value" id="today">—</div><div class="hint">已检查的活动事件</div></article>
-      <article class="card"><div class="label">今日待关注</div><div class="value" id="actionable">—</div><div class="hint">需要进一步判断</div></article>
-      <article class="card"><div class="label">待办事项</div><div class="value" id="todos">—</div><div class="hint">已识别 TODO</div></article>
-      <article class="card"><div class="label">近 7 日监控</div><div class="value" id="seven-days">—</div><div class="hint">活动事件总数</div></article>
-    </section>
-    <section class="layout">
-      <article class="panel">
-        <h2>近 7 日活动趋势</h2>
-        <div class="trend" id="trend" aria-label="近七日活动趋势"></div>
-      </article>
-      <article class="panel">
-        <h2>今日消息构成</h2>
-        <div class="mix" aria-label="今日消息构成"><span class="private" id="private-bar"></span><span class="group" id="group-bar"></span><span class="mention" id="mention-bar"></span></div>
-        <div class="legend"><span><i class="swatch private"></i><b id="private">—</b> 单聊</span><span><i class="swatch group"></i><b id="group">—</b> 群聊</span><span><i class="swatch mention"></i><b id="mentions">—</b> 提及</span></div>
-        <h2 class="section-title">后台任务</h2>
-        <div id="tasks"></div>
-      </article>
-    </section>
-    <div class="footer"><span id="security">安全状态检查中</span><span>每 10 秒自动刷新 · 数据仅来自 127.0.0.1</span><span class="error" id="error">数据暂时不可用，正在重试</span></div>
-  </main>
-  <script>
-    const $=id=>document.getElementById(id);
-    function stateClass(state){return ['Running','Ready','LoginReady'].includes(state)?'ok':state==='Missing'?'bad':'warn'}
-    function render(data){
-      $('generated').textContent=`更新于 ${data.generated_at} · 工作时段 ${data.service.work_hours}`;
-      $('service-state').textContent=data.service.watch_running?'运行中':'开启值守';
-      $('dot').classList.toggle('on',data.service.watch_running);
-      $('watch-control').disabled=data.service.watch_running;
-      $('watch-control').title=data.service.watch_running?'值守监控正在运行':'点击开启值守监控';
-      $('today').textContent=data.monitoring.checked_today;
-      $('actionable').textContent=data.today.actionable;
-      $('todos').textContent=data.today.todos;
-      $('seven-days').textContent=data.monitoring.checked_seven_days;
-      const total=Math.max(1,data.today.total);[['private',data.today.private],['group',data.today.group],['mentions',data.today.mentions]].forEach(([id,v])=>$(id).textContent=v);
-      $('private-bar').style.width=`${data.today.private/total*100}%`;$('group-bar').style.width=`${data.today.group/total*100}%`;$('mention-bar').style.width=`${data.today.mentions/total*100}%`;
-      const max=Math.max(1,...data.trend.map(x=>x.total));$('trend').replaceChildren(...data.trend.map(x=>{const day=document.createElement('div');day.className='day';day.innerHTML=`<div class="barbox"><div class="bar" style="height:${Math.max(2,x.total/max*145)}px"></div></div><div class="num">${x.total}</div><div class="date">${x.date}</div>`;return day}));
-      $('tasks').replaceChildren(...data.tasks.map(t=>{const row=document.createElement('div');row.className='task';const labels={Running:'运行中',Ready:'就绪',LoginReady:'登录就绪',Disabled:'已禁用'};const result=labels[t.state]||'异常';row.innerHTML=`<strong>${t.name}</strong><span class="task-state ${stateClass(t.state)}">${result}</span>`;return row}));
-      $('security').textContent=`完整性 ${data.service.integrity?'正常':'异常'} · 登录 ${data.service.authenticated?'有效':'无效'} · ${data.monitoring.healthy_tasks}/${data.monitoring.total_tasks} 个任务可用`;
-      $('error').classList.remove('show');
-    }
-    async function refresh(){try{const response=await fetch('/api/dashboard',{cache:'no-store'});if(!response.ok)throw new Error();render(await response.json())}catch{$('error').classList.add('show')}}
-    async function startWatch(){const button=$('watch-control');const nativeHost=!!(window.chrome&&window.chrome.webview);button.disabled=true;$('service-state').textContent='正在启动…';try{const response=await fetch('/api/watch/start',{method:'POST',headers:{'X-Watchdog-Action':'start','X-Watchdog-Launch':nativeHost?'native':'task'}});if(!response.ok)throw new Error();if(nativeHost)window.chrome.webview.postMessage('start-watch');await new Promise(resolve=>setTimeout(resolve,1200));await refresh()}catch{$('service-state').textContent='启动失败';button.disabled=false;$('error').classList.add('show')}}
-    $('watch-control').addEventListener('click',startWatch);
-    async function refreshLoop(){await refresh();setTimeout(refreshLoop,10000)}
-    refreshLoop();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DWS · 值守中心</title><link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:#122947;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header{max-width:1410px;width:94%;margin:auto}header,.row,nav,.between{display:flex;align-items:center;gap:12px}header{height:70px}header b{font-size:19px}header img{width:39px;border-radius:11px}nav{margin-left:32px;gap:24px}a{text-decoration:none;color:#5a718e}a:hover,nav a:first-child{color:#1663db}#stamp{margin-left:auto}small,#stamp,footer{font-size:12px;color:#607590}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #dee6ef;border-radius:9px;padding:7px 14px;cursor:pointer}button:hover{filter:brightness(.97)}button:disabled{cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #43c6ff}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:24px 32px;background:linear-gradient(110deg,#102e64 4%,#1151aa 55%,#56bdef);border-radius:19px;color:white}.hero svg{position:absolute;right:0;bottom:0;height:100%;width:64%;z-index:-1}.hero small{color:#c3e4ff;letter-spacing:2px}.hero p{color:#dfedff;margin:5px 0 13px}.hero button{color:#104995;font-weight:600;font-size:13px}h1{font-size:28px;letter-spacing:1px;margin:3px 0}h2{font-size:17px;margin:0}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffc95d;margin-right:10px}.ok{background:#58f6cc;box-shadow:0 0 0 5px #4be9c829}
+.grid,.columns{display:grid;gap:16px;margin:16px 0}.grid{grid-template-columns:repeat(4,1fr)}.columns{grid-template-columns:1.72fr 1fr}.box{min-width:0;border-radius:15px;background:white;border:1px solid #e2eaf3;box-shadow:0 4px 14px #1f457705;padding:19px 22px}.metric{position:relative;font-size:14px;color:#506787}.metric b{display:block;font:650 32px/1.4 "Segoe UI";color:#112c4e}.ico{position:absolute;right:16px;top:17px;padding:9px;border-radius:12px;background:var(--t);color:var(--c);line-height:0}.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.between{justify-content:space-between;flex-wrap:wrap}select{font-size:12px}.chart{height:198px;display:flex;gap:4%;border-bottom:1px solid #dae4ee;background:repeating-linear-gradient(to top,#eff4f9 0 1px,transparent 1px 25%);margin:10px 0 31px;padding:0 8px}.day{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;position:relative;color:#466186}.bar{width:62%;max-width:46px;background:linear-gradient(#498bf9,#b6d8ff);border-radius:7px 7px 0 0;transition:height .4s}.day:last-child .bar{background:linear-gradient(#0cc3b0,#76e2d5)}.day small{position:absolute;top:calc(100% + 7px)}.day:hover{background:#eef6ff}.mix{display:flex;align-items:center;justify-content:space-around;gap:15px;min-height:220px}.ring{flex:none;width:min(13vw,176px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#eaf0f7}.ring div{width:76%;height:76%;border-radius:50%;background:white;display:grid;place-content:center;text-align:center}.ring b{font-size:27px}.keys{width:43%;min-width:108px}.keys p{display:flex;justify-content:space-between;align-items:center;gap:6px}.keys b{margin-left:auto}.keys i{width:9px;height:9px;border-radius:3px}.status{display:flex;gap:12px;flex-wrap:wrap;margin-top:15px}.status div{flex:1;min-width:128px;padding:10px 14px;border-radius:10px;background:#f5f8fc}.status b{display:block;color:#0c806d;margin-top:2px}.status .off{color:#ab5b00}footer{padding:16px 0 26px;text-align:center}#alert{color:#ac451f}
+@media(max-width:900px){nav{display:none}.grid{grid-template-columns:repeat(2,1fr)}.columns{grid-template-columns:1fr}.ring{width:160px}.hero svg{opacity:.65}.box{padding:15px}.mix{min-height:185px}}
+@media(max-width:570px){header b{font-size:16px}#stamp{font-size:11px}.hero{padding:19px}.hero svg{opacity:.3}.hero p{font-size:12px}h1{font-size:23px}.grid{gap:9px}.ico{display:none}.ring{width:125px}.box{padding:12px}.day small{font-size:10px}header{gap:6px}header button{padding:6px}header img{width:30px}}
+@media(prefers-reduced-motion:reduce){animate{display:none}.pulse{display:none}}
+</style>
+<header><img src="/app-icon.png" alt=""><b>DWS 值守中心</b><nav><a href="#">概览</a><a href="#activity">消息分析</a><a href="#system">后台任务</a></nav><small id="stamp">正在读取</small><button id="reload">↻ 刷新</button></header>
+<main><div class="hero">
+<svg viewBox="0 0 720 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><linearGradient id="beam"><stop stop-color="#e6fcff" stop-opacity=".9"/><stop offset="1" stop-color="#ebfbff" stop-opacity="0"/></linearGradient><linearGradient id="hill" x2="0" y2="1"><stop stop-color="#276ab6"/><stop offset="1" stop-color="#163774"/></linearGradient></defs>
+<g fill="none" stroke="#c5fbff" opacity=".26"><circle cx="514" cy="65" r="43"/><circle cx="514" cy="65" r="80"/><circle cx="514" cy="65" r="122"/><circle cx="514" cy="65" r="165"/><circle class="pulse" cx="514" cy="65" r="25" stroke-width="3"><animate attributeName="r" values="20;170" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur="4s" repeatCount="indefinite"/></circle></g>
+<path fill="#b1dcff" opacity=".36" d="M130 190L280 104L335 123L445 79L555 135L650 67L720 91V190Z"/><path fill="#296ec4" d="M15 190L241 134L350 159L430 124L575 152L720 103V190Z"/><path fill="url(#hill)" d="M90 190L258 165L335 174L475 135L540 135L675 173L720 161V190Z"/>
+<g transform="translate(514 65)"><path fill="url(#beam)" d="M0 0L240 -64V43Z"/><path transform="scale(-1 1)" fill="url(#beam)" d="M0 0L330 -63V58Z"/><path fill="#ddfaff" d="M-9 13H9L18 74H-18Z"/><path fill="#2c7ee3" d="M-11 28L12 20L14 33L-13 42ZM-15 54L15 45L17 58L-17 67Z"/><path fill="#102c65" d="M-17 9H17V15H-17ZM-16 -11L0 -23L16 -11Z"/><rect x="-10" y="-10" width="20" height="18" fill="#fff7ba" stroke="#173d73" stroke-width="3"/><circle r="5" fill="white"/></g>
+<path fill="#102d63" d="M300 190L430 151L517 136L620 165L688 141L720 150V190Z"/><path stroke="#bbefff" stroke-width="2" opacity=".75" d="M330 58l7 3 8-5m-45 17 6 2 5-4m320 30 5 2 7-4" fill="none"/></svg>
+<small>WATCHDOG　/　实时值守</small><h1><i class="dot" id="lamp"></i><span id="headline">正在检查值守状态</span></h1>
+<p id="subtitle">读取本机事件总线与登录状态</p><div class="row"><button id="start" disabled>检查中</button><a style="color:white" href="#system">查看运行详情 ↓</a></div></div>
+<p id="alert" role="status"></p><div class="grid" id="cards"></div>
+<div class="columns" id="activity"><div class="box"><div class="between"><h2>近七日活动趋势</h2><select aria-label="趋势指标" id="metric"><option value="total">全部事件</option><option value="actionable">待关注</option><option value="private">单聊</option><option value="group">群聊</option><option value="mentions">提及</option></select></div><div id="chart" class="chart"></div><small id="total"></small></div>
+<div class="box"><div class="between"><h2>今日消息构成</h2><small>当日累计</small></div><div class="mix"><div class="ring" id="ring"><div><b id="amount">—</b><small>消息事件</small></div></div><div class="keys" id="keys"></div></div><small id="mixnote"></small></div></div>
+<div class="box" id="system"><div class="between"><h2>后台任务与连接</h2><small>每 10 秒刷新</small></div><div class="status" id="status"></div></div>
+<footer>DWS Watchdog　·　仅显示本机汇总指标　·　不展示会话和消息正文</footer></main>
+<script>
+const $=id=>document.getElementById(id),colors=['#367cef','#15b8a5','#ffab48','#876cea'],icons=['M2 12h5l3-8 4 16 3-8h5','M12 3a7 7 0 0 0-7 7v5l-2 3h18l-2-3v-5a7 7 0 0 0-7-7M10 21h4','M20 12v8H4V4h12M9 11l3 3 9-10','M4 20V12M11 20V4M18 20V8']
+let data,busy=false
+function trend(){
+ if(!data)return
+ let a=data.trend,k=$('metric').value,max=Math.max(1,...a.map(d=>d[k]))
+ $('chart').replaceChildren(...a.map(d=>{let el=document.createElement('div');el.className='day';el.innerHTML='<div></div><div class="bar"></div><small></small>';el.children[0].textContent=d[k];el.children[1].style.height=(d[k]?d[k]*80/max:1)+'%';el.children[2].textContent=d.date;el.title=d.date+' · '+d[k];return el}))
+ $('total').textContent='七日合计 '+a.reduce((s,d)=>s+d[k],0)+' 次　/　每日峰值 '+Math.max(0,...a.map(d=>d[k]))+' 次'
+}
+function render(d){
+ data=d;let s=d.service,t=d.today,m=d.monitoring,live=s.watch_running&&s.authenticated&&s.integrity&&s.bus_connected&&s.consumers>=3
+ $('stamp').textContent='更新于 '+d.generated_at.slice(11)
+ $('headline').textContent=live?'值守运行中':!s.integrity?'程序校验异常':!s.authenticated?'等待登录授权':s.watch_running?'监听尚未就绪':'值守未启动'
+ $('lamp').className='dot '+(live?'ok':'')
+ $('subtitle').textContent='工作时段 '+s.work_hours+'　·　'+s.consumers+' 路监听　·　事件总线'+(s.bus_connected?'已连接':'未连接')
+ $('start').disabled=s.watch_running||!s.authenticated||!s.integrity
+ $('start').textContent=live?'✓ 正在监听':s.watch_running?'等待连接':'启动值守'
+ $('cards').innerHTML=['今日监控次数','今日待关注','待办事项','近七日监控'].map((title,i)=>'<div class="box metric"><span class="ico" style="--c:'+colors[i]+';--t:'+colors[i]+'14"><svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg></span>'+title+'<b>'+Number([t.total,t.actionable,t.todos,m.checked_seven_days][i])+'</b><small>'+['已检查事件','需要进一步判断','已记录待办','七日活动总数'][i]+'</small></div>').join('')
+ let vals=[t.private,t.group,t.mentions],sum=vals.reduce((a,b)=>a+b,0),angle=0
+ $('amount').textContent=sum
+ $('ring').style.background=sum?'conic-gradient('+vals.map((v,i)=>{let begin=angle;angle+=v*360/sum;return colors[i]+' '+begin+'deg '+angle+'deg'}).join(',')+')':'#eaf0f7'
+ $('keys').innerHTML=vals.map((v,i)=>'<p><i style="background:'+colors[i]+'"></i>'+['单聊','群聊','提及'][i]+'<b>'+Number(v)+'</b></p>').join('')
+ $('mixnote').textContent=sum?'按监听事件分类统计':'今天暂未记录消息事件'
+ let items=[['程序完整性',s.integrity?'校验通过':'校验失败',s.integrity],['钉钉登录',s.authenticated?'登录有效':'未授权',s.authenticated],['事件总线',s.bus_connected?'已连接':'未连接',s.bus_connected]]
+ for(let x of d.tasks)items.push([({Start:'监听任务',Dashboard:'仪表盘',Summary:'每日摘要',Guard:'守护任务'})[x.name]||x.name,({Running:'运行中',Ready:'已就绪',LoginReady:'登录启动',Disabled:'已停用',Missing:'未配置'})[x.state]||'未就绪',['Running','Ready','LoginReady'].includes(x.state)])
+ $('status').replaceChildren(...items.map(([k,v,ok])=>{let el=document.createElement('div');el.textContent=k;let b=document.createElement('b');b.textContent=v;if(!ok)b.className='off';el.append(b);return el}));trend()
+}
+async function refresh(){if(busy)return;busy=true;try{let r=await fetch('/api/dashboard',{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error();render(await r.json());$('alert').textContent=''}catch{$('alert').textContent='读取失败，当前显示上次结果。请检查本机服务。';$('headline').textContent='连接中断';$('lamp').className='dot';$('start').disabled=true}finally{busy=false}}
+$('start').onclick=async()=>{let native=!!window.chrome?.webview;$('start').disabled=true;try{let r=await fetch('/api/watch/start',{method:'POST',headers:{'X-Watchdog-Action':'start','X-Watchdog-Launch':native?'native':'task'}});if(!r.ok)throw Error();if(native)window.chrome.webview.postMessage('start-watch');$('start').textContent='启动中…';setTimeout(refresh,3000)}catch{$('alert').textContent='启动失败，请检查登录状态和本机计划任务。'}}
+$('metric').onchange=trend;$('reload').onclick=refresh;refresh();setInterval(refresh,10000)
+</script></html>
